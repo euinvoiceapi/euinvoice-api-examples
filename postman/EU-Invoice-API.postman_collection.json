@@ -1,0 +1,65 @@
+{
+  "info": {
+    "_postman_id": "3c939b74-4b9e-4e50-a7fb-e664f08edbf1",
+    "name": "EU Invoice API Examples",
+    "description": "Generate an XRechnung UBL XML document using synthetic invoice data. Create a private local environment with baseUrl and apiKey variables before sending the request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://euinvoiceapi.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "Generate XRechnung UBL XML",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceTypeCode\": \"380\",\n  \"invoiceNumber\": \"INV-2025-SIMPLE-001\",\n  \"issueDate\": \"2025-03-08\",\n  \"seller\": {\n    \"name\": \"Example Seller GmbH\",\n    \"vatId\": \"DE123456789\",\n    \"electronicAddress\": { \"value\": \"seller@example.com\", \"schemeId\": \"EM\" },\n    \"address\": {\n      \"streetName\": \"Hauptstrasse 1\",\n      \"city\": \"Berlin\",\n      \"postalCode\": \"10115\",\n      \"countryCode\": \"DE\"\n    }\n  },\n  \"buyer\": {\n    \"name\": \"Example Buyer GmbH\",\n    \"electronicAddress\": { \"value\": \"ap@example.com\", \"schemeId\": \"EM\" },\n    \"address\": {\n      \"streetName\": \"Nebenstrasse 2\",\n      \"city\": \"Munich\",\n      \"postalCode\": \"80331\",\n      \"countryCode\": \"DE\"\n    }\n  },\n  \"buyerReference\": \"04011000-12345-03\",\n  \"sellerContact\": {\n    \"name\": \"Accounts Receivable\",\n    \"telephone\": \"+49 30 12345678\",\n    \"electronicMail\": \"billing@example.com\"\n  },\n  \"payment\": {\n    \"meansCode\": \"58\",\n    \"payeeAccountIdentifier\": \"DE89370400440532013000\"\n  },\n  \"currency\": \"EUR\",\n  \"items\": [\n    {\n      \"description\": \"Monthly software subscription\",\n      \"quantity\": \"1\",\n      \"unitCode\": \"HUR\",\n      \"unitPrice\": \"49.00\",\n      \"vatCategory\": \"S\",\n      \"vatRate\": \"19\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/markets/de/invoices/generate/xrechnung?syntax=ubl",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "markets",
+            "de",
+            "invoices",
+            "generate",
+            "xrechnung"
+          ],
+          "query": [
+            {
+              "key": "syntax",
+              "value": "ubl"
+            }
+          ]
+        },
+        "description": "Requires an API key and costs 1 credit. The response body is XML."
+      },
+      "response": []
+    }
+  ]
+}

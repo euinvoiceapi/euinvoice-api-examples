@@ -1,22 +1,97 @@
 # EU Invoice API Examples
 
-Small, practical examples for integrating with the EU Invoice API.
+Small, dependency-light examples for the EU Invoice API. They demonstrate direct REST
+requests; they are not official SDKs.
 
 - [API documentation](https://euinvoiceapi.com/docs)
 - [Free online validator](https://euinvoiceapi.com/validator)
 - [Dashboard](https://euinvoiceapi.com/dashboard)
 
-Examples for Node.js, Python, PHP, cURL, and Postman will be added here.
-They are intended to show direct REST API usage, not to act as official SDKs.
+## Examples
 
-## API key
+| Example | What it does |
+| --- | --- |
+| [Node.js](node/generate-xrechnung.mjs) | Generate XRechnung UBL XML |
+| [Python](python/validate_invoice.py) | Validate an XML file using the authenticated API |
+| [PHP](php/generate_zugferd.php) | Generate a ZUGFeRD PDF |
+| [Java](java/GenerateXRechnung.java) | Generate XRechnung UBL XML |
+| [cURL](curl/generate-xrechnung.sh) | Generate XRechnung UBL XML |
+| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Send an XRechnung generation request |
 
-Authenticated API examples require an API key. Keep it in an environment
-variable such as `EUINVOICE_API_KEY`; never paste a real key into source code,
-Postman collections, screenshots, or commits. Examples should use synthetic
-invoice data only.
+The shared [synthetic invoice](invoice.json) is only an example and must be replaced with
+accurate invoice data before using the API for real business documents.
 
-The public online validator can be used without an API key.
+## Requirements
+
+- Node.js 20 or later
+- Python 3
+- PHP 8 with the cURL extension
+- Java 17 or later
+- cURL
+- A EU Invoice API account and API key for authenticated API requests
+
+The browser-based [online validator](https://euinvoiceapi.com/validator) can be used without
+an API key. The authenticated API validation endpoint in the Python example requires a key
+and consumes credits.
+
+## Get started
+
+Create an API key in the [Dashboard](https://euinvoiceapi.com/dashboard), then set it in your
+shell. Do not paste a real key into source files, Postman collections, screenshots, or commits.
+
+New accounts receive 100 free credits to try the API. Requests use the production API rather
+than an isolated sandbox, and consume credits according to the endpoint rates listed below.
+
+```bash
+export EUINVOICE_API_KEY="your-api-key"
+```
+
+By default, the examples send requests to the live production API at
+`https://euinvoiceapi.com`; they do not use a sandbox or staging URL. Requests made with a
+real API key can consume credits. For local mock testing, override `EUINVOICE_API_BASE_URL`
+with the address of a mock server you run locally:
+
+```bash
+export EUINVOICE_API_BASE_URL="http://127.0.0.1:8080"
+```
+
+This repository does not provide a hosted staging environment.
+
+Run an example from the repository root:
+
+```bash
+node node/generate-xrechnung.mjs
+python3 python/validate_invoice.py invoice.xml
+php php/generate_zugferd.php
+java java/GenerateXRechnung.java
+bash curl/generate-xrechnung.sh
+```
+
+The Node.js, Java, and cURL examples write `invoice.xml`; the PHP example writes
+`invoice-zugferd.pdf`. Run the Python example after generating `invoice.xml`.
+
+To use the Postman collection, import `postman/EU-Invoice-API.postman_collection.json`,
+create a local Postman environment with `baseUrl` set to `https://euinvoiceapi.com` and
+`apiKey` set to your key, and select that environment. Keep the environment private; do not
+export or commit it with a real key.
+
+## Endpoints and credit usage
+
+- XRechnung generation: `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` — 1 credit.
+- ZUGFeRD generation: `POST /v1/markets/de/invoices/generate/zugferd` — 2 credits.
+- Authenticated API validation: `POST /v1/markets/de/invoices/validate` — 1 credit.
+
+Generation returns the XML or PDF document directly. Validation accepts raw XML or PDF bytes
+and returns a JSON report. A completed validation request can return HTTP 200 with
+`"valid": false`; check the report, not only the HTTP status. See the [API documentation](https://euinvoiceapi.com/docs)
+for request limits, error handling, and current behavior.
+
+## Privacy and safety
+
+- Use synthetic data for testing. Never commit customer invoices or personal data.
+- Keep API keys in environment variables or an uncommitted local Postman environment.
+- Do not log or publish invoice request or response bodies.
+- These examples do not replace accounting, tax, or legal review.
 
 ## License
 

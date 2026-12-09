@@ -1,0 +1,53 @@
+{
+  "invoiceTypeCode": "380",
+  "invoiceNumber": "INV-2025-SIMPLE-001",
+  "issueDate": "2025-03-08",
+  "seller": {
+    "name": "Example Seller GmbH",
+    "vatId": "DE123456789",
+    "electronicAddress": {
+      "value": "seller@example.com",
+      "schemeId": "EM"
+    },
+    "address": {
+      "streetName": "Hauptstrasse 1",
+      "city": "Berlin",
+      "postalCode": "10115",
+      "countryCode": "DE"
+    }
+  },
+  "buyer": {
+    "name": "Example Buyer GmbH",
+    "electronicAddress": {
+      "value": "ap@example.com",
+      "schemeId": "EM"
+    },
+    "address": {
+      "streetName": "Nebenstrasse 2",
+      "city": "Munich",
+      "postalCode": "80331",
+      "countryCode": "DE"
+    }
+  },
+  "buyerReference": "04011000-12345-03",
+  "sellerContact": {
+    "name": "Accounts Receivable",
+    "telephone": "+49 30 12345678",
+    "electronicMail": "billing@example.com"
+  },
+  "payment": {
+    "meansCode": "58",
+    "payeeAccountIdentifier": "DE89370400440532013000"
+  },
+  "currency": "EUR",
+  "items": [
+    {
+      "description": "Monthly software subscription",
+      "quantity": "1",
+      "unitCode": "HUR",
+      "unitPrice": "49.00",
+      "vatCategory": "S",
+      "vatRate": "19"
+    }
+  ]
+}
