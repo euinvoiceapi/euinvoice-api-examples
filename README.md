@@ -16,7 +16,7 @@ requests; they are not official SDKs.
 | [PHP](php/generate_zugferd.php) | Generate a ZUGFeRD PDF |
 | [Java](java/GenerateXRechnung.java) | Generate XRechnung UBL XML |
 | [cURL](curl/generate-xrechnung.sh) | Generate XRechnung UBL XML |
-| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Send an XRechnung generation request |
+| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse XRechnung XML |
 
 The shared [synthetic invoice](invoice.json) is only an example and must be replaced with
 accurate invoice data before using the API for real business documents.
@@ -75,11 +75,16 @@ create a local Postman environment with `baseUrl` set to `https://euinvoiceapi.c
 `apiKey` set to your key, and select that environment. Keep the environment private; do not
 export or commit it with a real key.
 
+The validation and parsing requests share a built-in synthetic XML document, so you do
+not have to run generation first. Expect `valid: true` from validation and
+`invoiceNumber: "INV-2025-001"` from parsing.
+
 ## Endpoints and credit usage
 
 - XRechnung generation: `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` — 1 credit.
 - ZUGFeRD generation: `POST /v1/markets/de/invoices/generate/zugferd` — 2 credits.
 - Authenticated API validation: `POST /v1/markets/de/invoices/validate` — 1 credit.
+- Invoice parsing: `POST /v1/markets/de/invoices/parse` — 1 credit.
 
 Generation returns the XML or PDF document directly. Validation accepts raw XML or PDF bytes
 and returns a JSON report. A completed validation request can return HTTP 200 with
