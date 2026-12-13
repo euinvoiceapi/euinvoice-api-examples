@@ -1,0 +1,38 @@
+---
+name: euinvoice-api
+description: Integrate EU Invoice API to generate XRechnung UBL or CII XML and ZUGFeRD PDF invoices, validate or parse XML and PDF invoices, and check API credit balance or usage. Use when a project needs German e-invoicing through EU Invoice API or help diagnosing its invoice validation results.
+license: MIT
+---
+
+# EU Invoice API
+
+Use the [API docs](https://euinvoiceapi.com/docs) and the [public OpenAPI contract](https://euinvoiceapi.com/openapi.json) for current request schemas, examples, limits, and response details. If the contract is unavailable and the necessary schema is not already known, ask the user for it rather than inventing fields. The base URL is `https://euinvoiceapi.com`. This is production, not a sandbox.
+
+## Choose the operation
+
+Send `X-API-Key` on every request. `EUINVOICE_API_KEY` is the environment variable convention used by the examples, not an HTTP header. If the key is missing, direct the user to the [Dashboard](https://euinvoiceapi.com/dashboard) to create it and set it locally; do not ask them to paste it into chat or source code.
+
+| Task | Request | Body | Successful response | Credits |
+| --- | --- | --- | --- | ---: |
+| Generate XRechnung | `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` or `?syntax=cii` on the same path | Invoice JSON (`application/json`) | KoSIT-validated XML (`application/xml`) | 1 |
+| Generate ZUGFeRD | `POST /v1/markets/de/invoices/generate/zugferd` | Invoice JSON (`application/json`) | PDF/A-3b with embedded CII XML, XRECHNUNG profile (`application/pdf`) | 2 |
+| Validate an invoice | `POST /v1/markets/de/invoices/validate` | Raw XML (`application/xml` or `text/xml`) or raw PDF (`application/pdf`) | JSON report with `valid`, `inputFormat`, `validatorVersion`, and `issues` | 1 |
+| Parse an invoice | `POST /v1/markets/de/invoices/parse` | Raw XML (`application/xml` or `text/xml`) or raw PDF (`application/pdf`) | JSON with the supported fields mapped to the canonical invoice shape | 1 |
+| Check credit balance | `GET /v1/account/credits` | None | JSON with `creditsBalance` | 0 |
+| Inspect recent usage | `GET /v1/account/usage` | None | JSON with `items`, up to 100 recent usage records, without invoice contents | 0 |
+
+## Implement the workflow
+
+1. Determine the requested operation and output format. For XRechnung, choose `ubl` or `cii` based on the recipient's requirements. Use ZUGFeRD if a human-readable PDF with embedded invoice XML is required.
+2. For generation, build JSON using `InputInvoiceDto` and the generation request examples in OpenAPI. For credit notes use `invoiceTypeCode: "381"` with `precedingInvoiceReference`; check the schema for other restrictions. Do not infer missing invoice identifiers, tax values, payment details, or buyer references. Ask for the missing data rather than silently substituting values. Preserve decimal strings where required by the schema.
+3. For validation or parsing, send the original bytes as the body, not multipart, base64, or a JSON wrapper. PDF input must contain exactly one embedded invoice XML. PDF validation checks that XML, not PDF/A-3 conformance. Parsing is not validation and does not guarantee a lossless round trip.
+4. Check the HTTP status before treating a response as a document or a success payload. Save successful XML/PDF responses as bytes to the requested destination; never save an API error as an invoice. A validation HTTP 200 can contain `valid: false`; report that outcome and use the normalized `issues` codes, severities, and locations to guide corrections.
+5. On `400 VALIDATION_FAILED`, use the field-level details to correct the request. On generation rejection (`400 INVOICE_VALIDATION_FAILED`), use the returned rule codes. On `401`, check the configured key without exposing it; on `402`, report insufficient credits. `409 DUPLICATE_INVOICE_REQUEST` means a matching request is still in progress: wait for its result rather than starting another. Do not blindly retry credit-consuming POSTs after timeouts or ambiguous failures.
+
+## Test and handle data safely
+
+- Prefer local mocks and synthetic invoices for integration tests. Cover the requested operation's content type and response, HTTP errors, and, for validation, HTTP 200 with `valid: false`. For a live smoke test, use synthetic data and explicitly account for credit costs. Generation already validates the XML, so do not add a separate paid validation request unless needed.
+- Before a live call, make clear which data will be sent to production and whether the operation costs credits. Only send real invoice data when the user has authorized that upload.
+- Keep keys out of source, logs, command traces, and responses. Do not log or unnecessarily copy invoice request or response bodies, even when reporting errors. EU Invoice API does not retain invoice payloads or documents; limited account, billing, rate-limit, and operational metadata may be retained.
+- The EU Invoice API retention policy does not cover the agent, its model provider, or other tools. Avoid placing real invoice data in prompts or tool output; follow the user's policies for those services.
+- Do not expose usage records outside the user's authorized context. API key creation and management are done in the Dashboard, not through this skill.

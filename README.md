@@ -7,6 +7,30 @@ requests; they are not official SDKs.
 - [Free online validator](https://euinvoiceapi.com/validator)
 - [Dashboard](https://euinvoiceapi.com/dashboard)
 
+## Agent skill
+
+The free [EU Invoice API skill](skills/euinvoice-api/SKILL.md) guides coding agents through
+the public API-key operations: generating XRechnung or ZUGFeRD, validating and
+parsing invoices, and checking credit balance and usage. The skill is free to install;
+live invoice operations still require your own API key and consume credits. It provides
+instructions, not an SDK or an offline invoice generator.
+
+Copy the entire [`euinvoice-api`](skills/euinvoice-api/) directory into your project's
+skill directory. Keep the folder name so the agent can discover the skill.
+
+| Agent | Destination relative to your project root |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/euinvoice-api/` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/euinvoice-api/` |
+| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `.github/skills/euinvoice-api/` |
+
+Open the project in your agent and try: “Use the `euinvoice-api` skill to add XRechnung
+UBL generation to this project. Use synthetic data and a local mock for tests.”
+If it is not listed, reload the project or start a new agent session and check the skill
+directory for your agent. The copy in this repository is not discovered automatically
+until installed in a supported skill directory.
+For live API calls, configure `EUINVOICE_API_KEY` as described in [Get started](#get-started).
+
 ## Examples
 
 | Example | What it does |
