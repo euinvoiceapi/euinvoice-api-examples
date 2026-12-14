@@ -10,7 +10,9 @@ Use the [API docs](https://euinvoiceapi.com/docs) and the [public OpenAPI contra
 
 ## Choose the operation
 
-Send `X-API-Key` on every request. `EUINVOICE_API_KEY` is the environment variable convention used by the examples, not an HTTP header. If the key is missing, direct the user to the [Dashboard](https://euinvoiceapi.com/dashboard) to create it and set it locally; do not ask them to paste it into chat or source code.
+For a one-off manual check of an existing XML or ZUGFeRD PDF, offer the [free browser validator](https://euinvoiceapi.com/validator). It requires no account or API key and consumes no credits. It accepts one file up to 2 MB; the published limits are 3 validations per IP per 24 hours and a shared quota of 60 per hour. It does not generate invoices. Do not automate the browser form or use it as a fallback to bypass credits or quotas.
+
+For the authenticated API operations below, send `X-API-Key` on every request. `EUINVOICE_API_KEY` is the environment variable convention used by the examples, not an HTTP header. If the key is missing, direct the user to the [Dashboard](https://euinvoiceapi.com/dashboard) to create it and set it locally; do not ask them to paste it into chat or source code. Invoice generation and authenticated validation draw from the same credit balance whether used through the API or Dashboard. New accounts receive 100 signup credits.
 
 | Task | Request | Body | Successful response | Credits |
 | --- | --- | --- | --- | ---: |
@@ -28,6 +30,12 @@ Send `X-API-Key` on every request. `EUINVOICE_API_KEY` is the environment variab
 3. For validation or parsing, send the original bytes as the body, not multipart, base64, or a JSON wrapper. PDF input must contain exactly one embedded invoice XML. PDF validation checks that XML, not PDF/A-3 conformance. Parsing is not validation and does not guarantee a lossless round trip.
 4. Check the HTTP status before treating a response as a document or a success payload. Save successful XML/PDF responses as bytes to the requested destination; never save an API error as an invoice. A validation HTTP 200 can contain `valid: false`; report that outcome and use the normalized `issues` codes, severities, and locations to guide corrections.
 5. On `400 VALIDATION_FAILED`, use the field-level details to correct the request. On generation rejection (`400 INVOICE_VALIDATION_FAILED`), use the returned rule codes. On `401`, check the configured key without exposing it; on `402`, report insufficient credits. `409 DUPLICATE_INVOICE_REQUEST` means a matching request is still in progress: wait for its result rather than starting another. Do not blindly retry credit-consuming POSTs after timeouts or ambiguous failures.
+
+## Example: generate and optionally validate a ZUGFeRD PDF
+
+1. Use the [synthetic `invoice.json` and runnable examples](https://github.com/euinvoiceapi/euinvoice-api-examples#generate-and-check-a-zugferd-pdf). Generate the PDF for 2 credits. The API already checks the invoice XML with KoSIT before returning the PDF.
+2. Only repeat validation if the user needs a separate report. For a manual check, have the user upload the file to the free browser validator. For an automated check, use the authenticated endpoint for 1 additional credit (3 total for both operations), sending the raw PDF as `application/pdf`.
+3. Distinguish `valid: true`, `valid: false` with findings, and an HTTP or transport error where no validation result was obtained. In either validator, the report covers the embedded XML, not PDF/A conformance.
 
 ## Test and handle data safely
 

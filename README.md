@@ -36,7 +36,7 @@ For live API calls, configure `EUINVOICE_API_KEY` as described in [Get started](
 | Example | What it does |
 | --- | --- |
 | [Node.js](node/generate-xrechnung.mjs) | Generate XRechnung UBL XML |
-| [Python](python/validate_invoice.py) | Validate an XML file using the authenticated API |
+| [Python](python/validate_invoice.py) | Validate an XML or ZUGFeRD PDF file using the authenticated API |
 | [PHP](php/generate_zugferd.php) | Generate a ZUGFeRD PDF |
 | [Java](java/GenerateXRechnung.java) | Generate XRechnung UBL XML |
 | [cURL](curl/generate-xrechnung.sh) | Generate XRechnung UBL XML |
@@ -54,9 +54,11 @@ accurate invoice data before using the API for real business documents.
 - cURL
 - A EU Invoice API account and API key for authenticated API requests
 
-The browser-based [online validator](https://euinvoiceapi.com/validator) can be used without
-an API key. The authenticated API validation endpoint in the Python example requires a key
-and consumes credits.
+The free [browser validator](https://euinvoiceapi.com/validator) is for manual checks. It
+requires no account or API key and uses no credits. It accepts one XML or ZUGFeRD PDF file
+up to 2 MB, with 3 validations per IP per 24 hours and a shared quota of 60 per hour.
+It does not generate invoices. The authenticated Dashboard and API use the same credit
+balance for generation and validation.
 
 ## Get started
 
@@ -102,6 +104,27 @@ export or commit it with a real key.
 The validation and parsing requests share a built-in synthetic XML document, so you do
 not have to run generation first. Expect `valid: true` from validation and
 `invoiceNumber: "INV-2025-001"` from parsing.
+
+### Generate and check a ZUGFeRD PDF
+
+From the repository root, with `EUINVOICE_API_KEY` configured:
+
+```bash
+php php/generate_zugferd.php
+```
+
+This generates `invoice-zugferd.pdf` from the synthetic `invoice.json` for 2 credits.
+Generation already checks the embedded invoice XML with KoSIT. If you need a separate
+report, upload the PDF manually to the [free browser validator](https://euinvoiceapi.com/validator),
+or run the following authenticated request for 1 additional credit (3 for both operations):
+
+```bash
+python3 python/validate_invoice.py invoice-zugferd.pdf
+```
+
+Both validators check the embedded XML, not PDF/A conformance. For the API request,
+`valid: false` in an HTTP 200 report means validation completed and found issues.
+An HTTP error is not an invalid-invoice verdict.
 
 ## Endpoints and credit usage
 
