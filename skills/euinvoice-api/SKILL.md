@@ -18,7 +18,7 @@ For the authenticated API operations below, send `X-API-Key` on every request. `
 | --- | --- | --- | --- | ---: |
 | Generate XRechnung | `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` or `?syntax=cii` on the same path | Invoice JSON (`application/json`) | KoSIT-validated XML (`application/xml`) | 1 |
 | Generate ZUGFeRD | `POST /v1/markets/de/invoices/generate/zugferd` | Invoice JSON (`application/json`) | PDF/A-3b with embedded CII XML, XRECHNUNG profile (`application/pdf`) | 2 |
-| Generate ZUGFeRD EN 16931 | `POST /v1/markets/de/invoices/generate/zugferd/en16931` | EN 16931 invoice JSON; optional `receivedAdvance` for one previously invoiced and received advance | Hybrid PDF with embedded CII (`application/pdf`) | 2 |
+| Generate ZUGFeRD EN 16931 | `POST /v1/markets/de/invoices/generate/zugferd/en16931` | EN 16931 invoice JSON; optional `receivedAdvance` for one received advance or `receivedAdvances` for two to twenty | Hybrid PDF with embedded CII (`application/pdf`) | 2 |
 | Generate an EN 16931 advance invoice | `POST /v1/markets/de/invoices/generate/zugferd/en16931/advance` | Dedicated advance invoice JSON | Hybrid PDF requesting payment, not confirming receipt (`application/pdf`) | 2 |
 | Validate an invoice | `POST /v1/markets/de/invoices/validate` | Raw XML (`application/xml` or `text/xml`) or raw PDF (`application/pdf`) | JSON report with `valid`, `inputFormat`, `validatorVersion`, and `issues` | 1 |
 | Parse an invoice | `POST /v1/markets/de/invoices/parse` | Raw XML (`application/xml` or `text/xml`) or raw PDF (`application/pdf`) | JSON with the supported fields mapped to the canonical invoice shape | 1 |
@@ -42,9 +42,9 @@ For the authenticated API operations below, send `X-API-Key` on every request. `
 
 ## Example: ZUGFeRD EN 16931 advances
 
-- Use the [synthetic workflow](https://github.com/euinvoiceapi/euinvoice-api-examples#try-the-zugferd-en-16931-workflow-api-1216) for one domestic German B2B transaction in EUR. Generate the advance invoice before payment, then pass `receivedAdvance` on the full final invoice only after the ERP confirms receipt. Do not use a negative line to represent an advance. The API does not track receipt.
+- Use the [synthetic workflow](https://github.com/euinvoiceapi/euinvoice-api-examples#try-the-zugferd-en-16931-workflow-api-1217) for a domestic German B2B transaction in EUR. Generate an advance invoice before payment if needed. Send the full final invoice only with advance data the ERP has confirmed as received. Use `receivedAdvance` for one previously invoiced advance, or `receivedAdvances` for two to twenty distinct advances with the same standard VAT rate as the final invoice. With the list, omit `receivedAdvance` and `precedingInvoiceReference`. Do not use a negative line to represent an advance. The API does not track receipt.
 - Both EN 16931 generation endpoints default to `zugferd-2.5.2`; opt into `zugferd-2.6` via `ruleset`. For a separate authenticated EN 16931 validation report, pass the desired ruleset explicitly; omitting it uses KoSIT. Do not send EN 16931 invoices to the free KoSIT validator expecting an EN 16931 ruleset result.
-- To read the result, use `/parse/zugferd`. It reports source amounts and the prior invoice reference when present; it does not confirm payment or validate the invoice.
+- To read the result, use `/parse/zugferd`. It reports source amounts and the prior invoice reference when present; use `precedingInvoiceReferences` to read the full list when multiple references are present. Parsing does not confirm payment or validate the invoice.
 
 ## Test and handle data safely
 

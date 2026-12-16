@@ -129,7 +129,7 @@ An HTTP error is not an invalid-invoice verdict.
 If you contact support about an API request, include the `X-Trace-ID` response header
 when present. Do not send your API key or invoice files.
 
-### Try the ZUGFeRD EN 16931 workflow (API 1.2–1.6)
+### Try the ZUGFeRD EN 16931 workflow (API 1.2–1.7)
 
 In Postman, open the **ZUGFeRD EN 16931** folder. For generation, save the matching
 synthetic request example from [OpenAPI](https://euinvoiceapi.com/openapi.json) as a JSON
@@ -137,11 +137,18 @@ file and select it in the binary body picker:
 
 - Ordinary invoice: `b2b` on `/v1/markets/de/invoices/generate/zugferd/en16931`.
 - Advance invoice: `advanceInvoice` on `/v1/markets/de/invoices/generate/zugferd/en16931/advance`.
-- Final invoice: `finalAfterAdvance` on `/v1/markets/de/invoices/generate/zugferd/en16931`.
+- Final invoice after one received advance: `finalAfterAdvance` on `/v1/markets/de/invoices/generate/zugferd/en16931`.
+- Final invoice after multiple received advances (1.7): `finalAfterMultipleAdvances` on the same endpoint. Save it as `final-multiple-advances.json` for the corresponding Postman request.
 
 The [integration guide](https://euinvoiceapi.com/guides/final-invoice-after-advance)
-shows how to extract the advance and final requests and when to use each. Only pass
-`receivedAdvance` after your ERP confirms receipt.
+shows how to extract the advance and final requests and when to use each. Only include
+advances whose receipt your ERP has confirmed. Use `receivedAdvance` for one invoice or
+`receivedAdvances` for two to twenty distinct invoices sharing the final invoice's standard
+VAT rate. When using the list, omit `receivedAdvance` and `precedingInvoiceReference`.
+
+The [two-advance example](https://euinvoiceapi.com/guides/final-invoice-after-advance#multiple-advances)
+shows EUR 1,190.00 gross, EUR 357.00 paid, and EUR 833.00 due. Send the resulting PDF to
+the **Parse ZUGFeRD EN 16931** request to see both references in `precedingInvoiceReferences`.
 
 For validation or parsing, select a synthetic hybrid PDF in the binary body picker.
 The validation request selects `zugferd-2.6`; use `zugferd-2.5.2` in the query to check
@@ -156,7 +163,7 @@ collection.
 - ZUGFeRD generation: `POST /v1/markets/de/invoices/generate/zugferd` — 2 credits.
 - Authenticated API validation: `POST /v1/markets/de/invoices/validate` — 1 credit.
 - Invoice parsing: `POST /v1/markets/de/invoices/parse` — 1 credit.
-- ZUGFeRD EN 16931 generation (ordinary or after one received advance): `POST /v1/markets/de/invoices/generate/zugferd/en16931` — 2 credits.
+- ZUGFeRD EN 16931 generation (ordinary or after one or more received advances): `POST /v1/markets/de/invoices/generate/zugferd/en16931` — 2 credits.
 - ZUGFeRD EN 16931 advance invoice generation: `POST /v1/markets/de/invoices/generate/zugferd/en16931/advance` — 2 credits.
 - ZUGFeRD EN 16931 parsing: `POST /v1/markets/de/invoices/parse/zugferd` — 1 credit.
 

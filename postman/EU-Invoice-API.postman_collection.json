@@ -168,6 +168,24 @@
           }
         },
         {
+          "name": "Generate final invoice after multiple received advances (1.7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/generate/zugferd/en16931?ruleset=zugferd-2.6",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "generate", "zugferd", "en16931"],
+              "query": [{ "key": "ruleset", "value": "zugferd-2.6" }]
+            },
+            "description": "Select final-multiple-advances.json (OpenAPI example finalAfterMultipleAdvances). Receipt of both advances is assumed in this synthetic case. Returns a hybrid PDF showing EUR 833.00 due and costs 2 credits."
+          }
+        },
+        {
           "name": "Validate embedded EN 16931 XML",
           "request": {
             "method": "POST",
@@ -199,7 +217,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["v1", "markets", "de", "invoices", "parse", "zugferd"]
             },
-            "description": "Select a synthetic hybrid PDF or send raw CII with Content-Type application/xml. Returns source invoice fields, not a validation verdict. Costs 1 credit."
+            "description": "Select a synthetic hybrid PDF or send raw CII with Content-Type application/xml. For the two-advance PDF, expect both invoice identifiers in precedingInvoiceReferences and payableAmount of 833.00. Returns source invoice fields, not a validation verdict. Costs 1 credit."
           }
         }
       ]
