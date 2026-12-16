@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "3c939b74-4b9e-4e50-a7fb-e664f08edbf1",
     "name": "EU Invoice API Examples",
-    "description": "Generate, validate, and parse XRechnung UBL XML using synthetic invoice data. Set apiKey in a private local Postman environment before sending requests.",
+    "description": "Generate, validate, and parse XRechnung and ZUGFeRD EN 16931 using synthetic invoice data. Set apiKey in a private local Postman environment before sending requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -108,6 +108,101 @@
         "description": "Extracts structured invoice data from the synthetic XRechnung document. Expect invoiceNumber INV-2025-001 in the JSON response. Requires an API key and costs 1 credit."
       },
       "response": []
+    },
+    {
+      "name": "ZUGFeRD EN 16931",
+      "description": "Choose the synthetic input file in the binary body picker before sending. See the repository README for sample files.",
+      "item": [
+        {
+          "name": "Generate ordinary invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/generate/zugferd/en16931?ruleset=zugferd-2.6",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "generate", "zugferd", "en16931"],
+              "query": [{ "key": "ruleset", "value": "zugferd-2.6" }]
+            },
+            "description": "Select ordinary.json (OpenAPI example b2b). Returns a hybrid PDF and costs 2 credits."
+          }
+        },
+        {
+          "name": "Generate advance invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/generate/zugferd/en16931/advance?ruleset=zugferd-2.6",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "generate", "zugferd", "en16931", "advance"],
+              "query": [{ "key": "ruleset", "value": "zugferd-2.6" }]
+            },
+            "description": "Select advance.json (OpenAPI example advanceInvoice). Returns a hybrid PDF requesting EUR 238.00, not a payment confirmation, and costs 2 credits."
+          }
+        },
+        {
+          "name": "Generate final invoice after one received advance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/generate/zugferd/en16931?ruleset=zugferd-2.6",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "generate", "zugferd", "en16931"],
+              "query": [{ "key": "ruleset", "value": "zugferd-2.6" }]
+            },
+            "description": "Select final.json (OpenAPI example finalAfterAdvance). This synthetic case assumes receipt is confirmed. Returns a hybrid PDF showing EUR 952.00 due and costs 2 credits."
+          }
+        },
+        {
+          "name": "Validate embedded EN 16931 XML",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/pdf" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/validate?ruleset=zugferd-2.6",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "validate"],
+              "query": [{ "key": "ruleset", "value": "zugferd-2.6" }]
+            },
+            "description": "Select a synthetic hybrid PDF. Checks the embedded XML, not PDF/A conformance. Check valid in the report. Costs 1 credit."
+          }
+        },
+        {
+          "name": "Parse ZUGFeRD EN 16931",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/pdf" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/parse/zugferd",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "parse", "zugferd"]
+            },
+            "description": "Select a synthetic hybrid PDF or send raw CII with Content-Type application/xml. Returns source invoice fields, not a validation verdict. Costs 1 credit."
+          }
+        }
+      ]
     }
   ]
 }

@@ -18,24 +18,33 @@ For the authenticated API operations below, send `X-API-Key` on every request. `
 | --- | --- | --- | --- | ---: |
 | Generate XRechnung | `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` or `?syntax=cii` on the same path | Invoice JSON (`application/json`) | KoSIT-validated XML (`application/xml`) | 1 |
 | Generate ZUGFeRD | `POST /v1/markets/de/invoices/generate/zugferd` | Invoice JSON (`application/json`) | PDF/A-3b with embedded CII XML, XRECHNUNG profile (`application/pdf`) | 2 |
+| Generate ZUGFeRD EN 16931 | `POST /v1/markets/de/invoices/generate/zugferd/en16931` | EN 16931 invoice JSON; optional `receivedAdvance` for one previously invoiced and received advance | Hybrid PDF with embedded CII (`application/pdf`) | 2 |
+| Generate an EN 16931 advance invoice | `POST /v1/markets/de/invoices/generate/zugferd/en16931/advance` | Dedicated advance invoice JSON | Hybrid PDF requesting payment, not confirming receipt (`application/pdf`) | 2 |
 | Validate an invoice | `POST /v1/markets/de/invoices/validate` | Raw XML (`application/xml` or `text/xml`) or raw PDF (`application/pdf`) | JSON report with `valid`, `inputFormat`, `validatorVersion`, and `issues` | 1 |
 | Parse an invoice | `POST /v1/markets/de/invoices/parse` | Raw XML (`application/xml` or `text/xml`) or raw PDF (`application/pdf`) | JSON with the supported fields mapped to the canonical invoice shape | 1 |
+| Parse ZUGFeRD EN 16931 | `POST /v1/markets/de/invoices/parse/zugferd` | Raw CII XML or raw hybrid PDF | JSON with supported source fields, including declared settlement amounts when present | 1 |
 | Check credit balance | `GET /v1/account/credits` | None | JSON with `creditsBalance` | 0 |
 | Inspect recent usage | `GET /v1/account/usage` | None | JSON with `items`, up to 100 recent usage records, without invoice contents | 0 |
 
 ## Implement the workflow
 
 1. Determine the requested operation and output format. For XRechnung, choose `ubl` or `cii` based on the recipient's requirements. Use ZUGFeRD if a human-readable PDF with embedded invoice XML is required.
-2. For generation, build JSON using `InputInvoiceDto` and the generation request examples in OpenAPI. For credit notes use `invoiceTypeCode: "381"` with `precedingInvoiceReference`; check the schema for other restrictions. Do not infer missing invoice identifiers, tax values, payment details, or buyer references. Ask for the missing data rather than silently substituting values. Preserve decimal strings where required by the schema.
+2. For generation, build JSON using the schema and examples of the selected endpoint in OpenAPI. For XRechnung credit notes use `invoiceTypeCode: "381"` with `precedingInvoiceReference`; check the schema for other restrictions. Do not infer missing invoice identifiers, tax values, payment details, or buyer references. Ask for the missing data rather than silently substituting values. Preserve decimal strings where required by the schema.
 3. For validation or parsing, send the original bytes as the body, not multipart, base64, or a JSON wrapper. PDF input must contain exactly one embedded invoice XML. PDF validation checks that XML, not PDF/A-3 conformance. Parsing is not validation and does not guarantee a lossless round trip.
 4. Check the HTTP status before treating a response as a document or a success payload. Save successful XML/PDF responses as bytes to the requested destination; never save an API error as an invoice. A validation HTTP 200 can contain `valid: false`; report that outcome and use the normalized `issues` codes, severities, and locations to guide corrections.
 5. On `400 VALIDATION_FAILED`, use the field-level details to correct the request. On generation rejection (`400 INVOICE_VALIDATION_FAILED`), use the returned rule codes. On `401`, check the configured key without exposing it; on `402`, report insufficient credits. `409 DUPLICATE_INVOICE_REQUEST` means a matching request is still in progress: wait for its result rather than starting another. Do not blindly retry credit-consuming POSTs after timeouts or ambiguous failures.
 
-## Example: generate and optionally validate a ZUGFeRD PDF
+## Example: generate and optionally validate a ZUGFeRD PDF in the XRechnung profile
 
 1. Use the [synthetic `invoice.json` and runnable examples](https://github.com/euinvoiceapi/euinvoice-api-examples#generate-and-check-a-zugferd-pdf). Generate the PDF for 2 credits. The API already checks the invoice XML with KoSIT before returning the PDF.
 2. Only repeat validation if the user needs a separate report. For a manual check, have the user upload the file to the free browser validator. For an automated check, use the authenticated endpoint for 1 additional credit (3 total for both operations), sending the raw PDF as `application/pdf`.
 3. Distinguish `valid: true`, `valid: false` with findings, and an HTTP or transport error where no validation result was obtained. In either validator, the report covers the embedded XML, not PDF/A conformance.
+
+## Example: ZUGFeRD EN 16931 advances
+
+- Use the [synthetic workflow](https://github.com/euinvoiceapi/euinvoice-api-examples#try-the-zugferd-en-16931-workflow-api-1216) for one domestic German B2B transaction in EUR. Generate the advance invoice before payment, then pass `receivedAdvance` on the full final invoice only after the ERP confirms receipt. Do not use a negative line to represent an advance. The API does not track receipt.
+- Both EN 16931 generation endpoints default to `zugferd-2.5.2`; opt into `zugferd-2.6` via `ruleset`. For a separate authenticated EN 16931 validation report, pass the desired ruleset explicitly; omitting it uses KoSIT. Do not send EN 16931 invoices to the free KoSIT validator expecting an EN 16931 ruleset result.
+- To read the result, use `/parse/zugferd`. It reports source amounts and the prior invoice reference when present; it does not confirm payment or validate the invoice.
 
 ## Test and handle data safely
 

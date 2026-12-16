@@ -40,7 +40,7 @@ For live API calls, configure `EUINVOICE_API_KEY` as described in [Get started](
 | [PHP](php/generate_zugferd.php) | Generate a ZUGFeRD PDF |
 | [Java](java/GenerateXRechnung.java) | Generate XRechnung UBL XML |
 | [cURL](curl/generate-xrechnung.sh) | Generate XRechnung UBL XML |
-| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse XRechnung XML |
+| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse XRechnung and ZUGFeRD EN 16931 |
 
 The shared [synthetic invoice](invoice.json) is only an example and must be replaced with
 accurate invoice data before using the API for real business documents.
@@ -126,12 +126,39 @@ Both validators check the embedded XML, not PDF/A conformance. For the API reque
 `valid: false` in an HTTP 200 report means validation completed and found issues.
 An HTTP error is not an invalid-invoice verdict.
 
+If you contact support about an API request, include the `X-Trace-ID` response header
+when present. Do not send your API key or invoice files.
+
+### Try the ZUGFeRD EN 16931 workflow (API 1.2–1.6)
+
+In Postman, open the **ZUGFeRD EN 16931** folder. For generation, save the matching
+synthetic request example from [OpenAPI](https://euinvoiceapi.com/openapi.json) as a JSON
+file and select it in the binary body picker:
+
+- Ordinary invoice: `b2b` on `/v1/markets/de/invoices/generate/zugferd/en16931`.
+- Advance invoice: `advanceInvoice` on `/v1/markets/de/invoices/generate/zugferd/en16931/advance`.
+- Final invoice: `finalAfterAdvance` on `/v1/markets/de/invoices/generate/zugferd/en16931`.
+
+The [integration guide](https://euinvoiceapi.com/guides/final-invoice-after-advance)
+shows how to extract the advance and final requests and when to use each. Only pass
+`receivedAdvance` after your ERP confirms receipt.
+
+For validation or parsing, select a synthetic hybrid PDF in the binary body picker.
+The validation request selects `zugferd-2.6`; use `zugferd-2.5.2` in the query to check
+the other ruleset. Omitting the ruleset uses KoSIT for standalone validation and 2.5.2
+for EN 16931 generation. Validation of a PDF checks the embedded XML; parsing reads
+source fields and does not validate them. Never attach real invoice data to an exported
+collection.
+
 ## Endpoints and credit usage
 
 - XRechnung generation: `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` — 1 credit.
 - ZUGFeRD generation: `POST /v1/markets/de/invoices/generate/zugferd` — 2 credits.
 - Authenticated API validation: `POST /v1/markets/de/invoices/validate` — 1 credit.
 - Invoice parsing: `POST /v1/markets/de/invoices/parse` — 1 credit.
+- ZUGFeRD EN 16931 generation (ordinary or after one received advance): `POST /v1/markets/de/invoices/generate/zugferd/en16931` — 2 credits.
+- ZUGFeRD EN 16931 advance invoice generation: `POST /v1/markets/de/invoices/generate/zugferd/en16931/advance` — 2 credits.
+- ZUGFeRD EN 16931 parsing: `POST /v1/markets/de/invoices/parse/zugferd` — 1 credit.
 
 Generation returns the XML or PDF document directly. Validation accepts raw XML or PDF bytes
 and returns a JSON report. A completed validation request can return HTTP 200 with
