@@ -1,0 +1,10 @@
+{
+  "name": "euinvoice-api-node-examples",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@euinvoiceapi/client": "0.7.0"
+  }
+}
