@@ -1,7 +1,17 @@
 # EU Invoice API Examples
 
-Small, dependency-light examples for the EU Invoice API. They demonstrate direct REST
-requests; they are not official SDKs.
+Small, runnable examples for integrating EU Invoice API. Pick a starting point for
+what you're building:
+
+| I want to… | Start here |
+| --- | --- |
+| Try the REST API directly | Use the [cURL script](curl/generate-xrechnung.sh) or [Postman collection](postman/EU-Invoice-API.postman_collection.json) to see how to authenticate and call the API. |
+| Integrate from a Node.js or TypeScript application | Install [`@euinvoiceapi/client`](https://www.npmjs.com/package/@euinvoiceapi/client) and follow the [SDK usage example](https://github.com/euinvoiceapi/euinvoice-api-js#usage). |
+| Fail a CI job when invoice validation fails | Follow [Validate generated invoices in CI](#validate-generated-invoices-in-ci). The Python script accepts XML or PDF from any generator; your application does not need to use Python. |
+
+The language-specific examples below use REST directly. The Node.js script does
+not use the SDK. Live API calls require your own API key and use credits; the CI
+mock tests do not need a real key or credits.
 
 - [API documentation](https://euinvoiceapi.com/docs)
 - [Free online validator](https://euinvoiceapi.com/validator)
@@ -31,7 +41,7 @@ directory for your agent. The copy in this repository is not discovered automati
 until installed in a supported skill directory.
 For live API calls, configure `EUINVOICE_API_KEY` as described in [Get started](#get-started).
 
-## Examples
+## Direct REST examples
 
 | Example | What it does |
 | --- | --- |
@@ -104,6 +114,26 @@ export or commit it with a real key.
 The validation and parsing requests share a built-in synthetic XML document, so you do
 not have to run generation first. Expect `valid: true` from validation and
 `invoiceNumber: "INV-2025-001"` from parsing.
+
+### Validate generated invoices in CI
+
+The [GitHub Actions example](.github/workflows/validate-invoice.yml) runs mock tests on
+pushes and pull requests that touch the example. For a live check, add the
+`EUINVOICE_API_KEY` Actions secret and manually run **Invoice validation example**.
+The live job submits one synthetic invoice from a pinned CI demo revision.
+Each validation costs 1 credit. In your own workflow, replace the fixture checkout
+with your export step and pass its synthetic XML or ZUGFeRD PDF to the same script.
+
+The script exits `0` only for HTTP 200 with `valid: true`, `1` for `valid: false`,
+and `2` when input, API, connection, or response errors prevent a verdict. It prints
+only the outcome, not the request, API key, or raw validation report. Run the local
+mock tests with `python3 -B -m unittest discover -s python`; no API key or credits
+are needed.
+
+For ZUGFeRD, the API validates the embedded invoice XML; run veraPDF separately on
+the runner if you need to check PDF/A conformance. To check for business-field
+regressions that may still pass validation, see the independent
+[offline CI demo](https://github.com/euinvoiceapi/euinvoice-ci-demo).
 
 ### Generate and check a ZUGFeRD PDF
 
