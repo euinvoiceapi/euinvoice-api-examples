@@ -1,0 +1,48 @@
+name: Invoice validation example
+
+on:
+  push:
+    paths:
+      - '.github/workflows/validate-invoice.yml'
+      - 'python/**'
+  pull_request:
+    paths:
+      - '.github/workflows/validate-invoice.yml'
+      - 'python/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mock-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s python
+
+  validate:
+    if: github.event_name == 'workflow_dispatch'
+    needs: mock-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Check out one synthetic fixture from the CI demo
+        uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          repository: euinvoiceapi/euinvoice-ci-demo
+          ref: 1306a2b421b3c0c1af2a92c01a5b4dbb70124742
+          path: ci-demo-fixture
+          sparse-checkout: synthetic-invoice.xml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Validate the synthetic XRechnung
+        env:
+          EUINVOICE_API_KEY: ${{ secrets.EUINVOICE_API_KEY }}
+        run: python3 python/validate_invoice.py ci-demo-fixture/synthetic-invoice.xml
