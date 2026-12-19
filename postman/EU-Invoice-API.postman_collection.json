@@ -186,6 +186,24 @@
           }
         },
         {
+          "name": "Generate replacement correction (1.8)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "file", "file": { "src": null } },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/de/invoices/generate/zugferd/en16931?ruleset=zugferd-2.6",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "de", "invoices", "generate", "zugferd", "en16931"],
+              "query": [{ "key": "ruleset", "value": "zugferd-2.6" }]
+            },
+            "description": "Select replacement-correction.json (OpenAPI example replacementCorrection). Send the full corrected German B2B invoice with type 384 and a distinct original invoice number (BT-25), without advance settlement. The returned hybrid PDF shows the original reference. Costs 2 credits."
+          }
+        },
+        {
           "name": "Validate embedded EN 16931 XML",
           "request": {
             "method": "POST",
@@ -217,7 +235,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["v1", "markets", "de", "invoices", "parse", "zugferd"]
             },
-            "description": "Select a synthetic hybrid PDF or send raw CII with Content-Type application/xml. For the two-advance PDF, expect both invoice identifiers in precedingInvoiceReferences and payableAmount of 833.00. Returns source invoice fields, not a validation verdict. Costs 1 credit."
+            "description": "Select a synthetic hybrid PDF or send raw CII with Content-Type application/xml. For the two-advance PDF, expect both invoice identifiers in precedingInvoiceReferences and payableAmount of 833.00. For the replacement correction PDF, expect invoiceTypeCode 384 and precedingInvoiceReference ORIGINAL-DEMO-001. Returns source invoice fields, not a validation verdict. Costs 1 credit."
           }
         }
       ]
