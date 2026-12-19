@@ -6,7 +6,7 @@ what you're building:
 | I want to… | Start here |
 | --- | --- |
 | Try the REST API directly | Use the [cURL script](curl/generate-xrechnung.sh) or [Postman collection](postman/EU-Invoice-API.postman_collection.json) to see how to authenticate and call the API. |
-| Integrate from a Node.js or TypeScript application | Run the [XRechnung example with the JavaScript SDK](#javascript-sdk-example). |
+| Integrate from a Node.js or TypeScript application | Run the [JavaScript SDK examples](#javascript-sdk-example) for XRechnung or a ZUGFeRD replacement correction. |
 | Fail a CI job when invoice validation fails | Follow [Validate generated invoices in CI](#validate-generated-invoices-in-ci). The Python script accepts XML or PDF from any generator; your application does not need to use Python. |
 
 The [direct REST examples](#direct-rest-examples) do not require the SDK. Live API
@@ -129,6 +129,14 @@ node node/generate-xrechnung-sdk.mjs
 The script writes (or replaces) `invoice.xml` in the current directory. The live
 call costs 1 credit. Set `EUINVOICE_API_BASE_URL` to use your own local mock instead.
 Other examples do not require the SDK dependency.
+
+For an [API 1.8 ZUGFeRD replacement correction](#generate-and-parse-a-zugferd-replacement-correction-api-18),
+save the synthetic OpenAPI request as `replacement-correction.json` in the
+repository root. With the same setup, run the [correction SDK script](node/generate-zugferd-correction-sdk.mjs)
+with `node node/generate-zugferd-correction-sdk.mjs`. It uses client `0.8.0` to
+call the EN 16931 endpoint with `zugferd-2.6` and writes (or replaces)
+`replacement-correction.pdf`. The live call costs 2 credits. To read the original
+invoice reference back, use the Postman parse request described in the correction walkthrough.
 
 To use the SDK in your own project, run `npm install @euinvoiceapi/client` there.
 See the [SDK documentation](https://github.com/euinvoiceapi/euinvoice-api-js#usage)
