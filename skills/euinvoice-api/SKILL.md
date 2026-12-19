@@ -47,6 +47,11 @@ For the authenticated API operations below, send `X-API-Key` on every request. `
 - Both EN 16931 generation endpoints default to `zugferd-2.5.2`; opt into `zugferd-2.6` via `ruleset`. For a separate authenticated EN 16931 validation report, pass the desired ruleset explicitly; omitting it uses KoSIT. Do not send EN 16931 invoices to the free KoSIT validator expecting an EN 16931 ruleset result.
 - To read the result, use `/parse/zugferd`. It reports source amounts and the prior invoice reference when present; use `precedingInvoiceReferences` to read the full list when multiple references are present. Parsing does not confirm payment or validate the invoice.
 
+## Example: ZUGFeRD EN 16931 replacement correction
+
+- For one domestic German B2B replacement, use the [synthetic `replacementCorrection` workflow](https://github.com/euinvoiceapi/euinvoice-api-examples#generate-and-parse-a-zugferd-replacement-correction-api-18). Send the full corrected invoice to `/generate/zugferd/en16931` with `invoiceTypeCode: "384"` and one original invoice number in `precedingInvoiceReference` (BT-25), distinct from the correction's own number. Omit `receivedAdvance` and `receivedAdvances`. Do not substitute `384` for a `381` credit note or use it for XRechnung.
+- Use `/parse/zugferd` to read type `384` and the original reference when present. Parsing does not establish that the referenced invoice exists.
+
 ## Test and handle data safely
 
 - Prefer local mocks and synthetic invoices for integration tests. Cover the requested operation's content type and response, HTTP errors, and, for validation, HTTP 200 with `valid: false`. For a live smoke test, use synthetic data and explicitly account for credit costs. Generation already validates the XML, so do not add a separate paid validation request unless needed.

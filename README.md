@@ -206,6 +206,22 @@ for EN 16931 generation. Validation of a PDF checks the embedded XML; parsing re
 source fields and does not validate them. Never attach real invoice data to an exported
 collection.
 
+### Generate and parse a ZUGFeRD replacement correction (API 1.8)
+
+In the Postman collection, open **ZUGFeRD EN 16931 → Generate replacement correction (1.8)**.
+Save the `replacementCorrection` request example for
+`POST /v1/markets/de/invoices/generate/zugferd/en16931` from
+[OpenAPI](https://euinvoiceapi.com/openapi.json) as `replacement-correction.json` and
+select it in the binary body picker. Send the full corrected invoice for one domestic
+German B2B transaction, not just the difference. Use `invoiceTypeCode: "384"` and set
+`precedingInvoiceReference` (BT-25) to the original invoice number, distinct from the
+correction's own number. Omit `receivedAdvance` and `receivedAdvances`.
+
+Save the returned PDF and send it to **Parse ZUGFeRD EN 16931**. The synthetic PDF shows
+the original invoice number, and parsing returns `invoiceTypeCode: "384"` and
+`precedingInvoiceReference: "ORIGINAL-DEMO-001"` from the embedded XML. Generation costs
+2 credits and parsing costs 1. This is a replacement correction, not a `381` credit note.
+
 ## Endpoints and credit usage
 
 - XRechnung generation: `POST /v1/markets/de/invoices/generate/xrechnung?syntax=ubl` — 1 credit.
