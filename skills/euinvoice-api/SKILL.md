@@ -34,6 +34,8 @@ For the authenticated API operations below, send `X-API-Key` on every request. `
 4. Check the HTTP status before treating a response as a document or a success payload. Save successful XML/PDF responses as bytes to the requested destination; never save an API error as an invoice. A validation HTTP 200 can contain `valid: false`; report that outcome and use the normalized `issues` codes, severities, and locations to guide corrections.
 5. On `400 VALIDATION_FAILED`, use the field-level details to correct the request. On generation rejection (`400 INVOICE_VALIDATION_FAILED`), use the returned rule codes. On `401`, check the configured key without exposing it; on `402`, report insufficient credits. `409 DUPLICATE_INVOICE_REQUEST` means a matching request is still in progress: wait for its result rather than starting another. Do not blindly retry credit-consuming POSTs after timeouts or ambiguous failures.
 
+For seller tax identifiers, keep the optional Steuernummer (`sellerTaxRegistrationId`, BT-32) as a string, separate from the VAT ID (`seller.vatId`, BT-31). Never substitute one for the other. The generation API does not accept BT-29 or BT-30 as alternative inputs, so BT-32 alone does not satisfy `BR-CO-26`. When parsing, leave an absent VAT ID absent. See the [seller identifier guide](https://euinvoiceapi.com/docs#seller-tax-identifiers).
+
 ## Example: generate and optionally validate a ZUGFeRD PDF in the XRechnung profile
 
 1. Use the [synthetic `invoice.json` and runnable examples](https://github.com/euinvoiceapi/euinvoice-api-examples#generate-and-check-a-zugferd-pdf). Generate the PDF for 2 credits. The API already checks the invoice XML with KoSIT before returning the PDF.

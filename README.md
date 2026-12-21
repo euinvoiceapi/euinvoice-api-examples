@@ -130,11 +130,26 @@ The script writes (or replaces) `invoice.xml` in the current directory. The live
 call costs 1 credit. Set `EUINVOICE_API_BASE_URL` to use your own local mock instead.
 Other examples do not require the SDK dependency.
 
+With API 1.9 and SDK 0.9.0, you can optionally add a German Steuernummer (BT-32)
+to a local copy of the synthetic invoice. Merge this JSON excerpt into the
+request, keeping the other required invoice and seller fields:
+
+```json
+{
+  "seller": { "vatId": "DE123456789" },
+  "sellerTaxRegistrationId": "012/345/67890"
+}
+```
+
+Keep both identifiers as strings. Do not copy the Steuernummer into
+`seller.vatId` (BT-31): BT-32 alone does not satisfy `BR-CO-26` for generation.
+See the [seller identifier guide](https://euinvoiceapi.com/docs#seller-tax-identifiers).
+
 For an [API 1.8 ZUGFeRD replacement correction](#generate-and-parse-a-zugferd-replacement-correction-api-18),
 save the synthetic OpenAPI request as `replacement-correction.json` in the
 repository root. With the same setup, run the [correction SDK script](node/generate-zugferd-correction-sdk.mjs)
-with `node node/generate-zugferd-correction-sdk.mjs`. It uses client `0.8.0` to
-call the EN 16931 endpoint with `zugferd-2.6` and writes (or replaces)
+with `node node/generate-zugferd-correction-sdk.mjs`. It calls the EN 16931
+endpoint with `zugferd-2.6` and writes (or replaces)
 `replacement-correction.pdf`. The live call costs 2 credits. To read the original
 invoice reference back, use the Postman parse request described in the correction walkthrough.
 
