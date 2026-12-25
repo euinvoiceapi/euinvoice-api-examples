@@ -6,7 +6,7 @@ what you're building:
 | I want to… | Start here |
 | --- | --- |
 | Try the REST API directly | Use the [cURL script](curl/generate-xrechnung.sh) or [Postman collection](postman/EU-Invoice-API.postman_collection.json) to see how to authenticate and call the API. |
-| Work with French Factur-X | [Generate XML or PDF, validate, and parse](#try-french-factur-x-api-110) with the synthetic French invoice. |
+| Work with French Factur-X | [Generate XML or PDF, validate, and parse](#try-french-factur-x-api-111) with the synthetic French invoice. |
 | Integrate from a Node.js or TypeScript application | Run the [JavaScript SDK examples](#javascript-sdk-example) for XRechnung, Factur-X, or a ZUGFeRD replacement correction. |
 | Fail a CI job when invoice validation fails | Follow [Validate generated invoices in CI](#validate-generated-invoices-in-ci). The Python script accepts XML or PDF from any generator; your application does not need to use Python. |
 
@@ -116,10 +116,11 @@ The XRechnung validation and parsing requests share a built-in synthetic XML doc
 not have to run generation first. Expect `valid: true` from validation and
 `invoiceNumber: "INV-2025-001"` from parsing.
 
-### Try French Factur-X (API 1.10)
+### Try French Factur-X (API 1.11)
 
 The shared [French synthetic invoice](invoice-factur-x.json) is the `domesticB2B`
-request example from [OpenAPI 1.10.0](https://euinvoiceapi.com/openapi.json).
+request example from the [live OpenAPI document](https://euinvoiceapi.com/openapi.json).
+The B2B example is unchanged from API 1.10.0; the `EM` scheme for B2C below requires API 1.11.0 or later.
 It includes separate seller SIREN, SIRET and French VAT identifiers; keep them as strings.
 Use it only for demos and tests, not as real business data.
 
@@ -146,7 +147,20 @@ result should contain `invoiceNumber: "FR-DEMO-001"`. To use the PDF instead, sa
 the PDF response and select it as a binary body with `Content-Type: application/pdf`.
 Send raw document bytes, not multipart, base64, or a JSON wrapper.
 
-#### Domestic Factur-X B2C with an email address (API 1.11)
+XML generation supports `MINIMUM`, `BASIC`, and `EN16931` (the default).
+PDF generation supports only `EN16931` and embeds the CII as `factur-x.xml`.
+Validation and parsing recognize all three CII profiles. `MINIMUM` and `BASIC`
+are not French B2B reform profiles. Only `EN16931` is checked against FNFE-MPE
+BR-FR-CTC 1.4.0.04 (XP Z12-012 1.4). These are technical document checks,
+not certification of legal compliance or platform acceptance.
+
+Validation may return HTTP 200 with `valid: false`. The Python validator exits
+`0` for a pass, `1` for a completed failed check, and `2` when no verdict was
+obtained. For PDF input, the report has separate CII and PDF/A-3 results and
+does not compare the visible invoice with its XML. Parsing reads declared
+fields; it does not validate or recalculate amounts.
+
+#### Domestic Factur-X B2C with an email address (API 1.11+)
 
 To adapt the synthetic B2B request to a French consumer, set `transactionCode` to
 `B2C`, omit the buyer's `siren`, and use scheme `EM` with a bare email address.
@@ -163,19 +177,6 @@ jq '.transactionCode = "B2C"
 In Postman, paste the resulting JSON into the **Body** of a Factur-X generation
 request in place of `{{exampleFacturXJson}}`. The default B2B example still uses
 scheme `0225` for the buyer's routing address.
-
-XML generation supports `MINIMUM`, `BASIC`, and `EN16931` (the default).
-PDF generation supports only `EN16931` and embeds the CII as `factur-x.xml`.
-Validation and parsing recognize all three CII profiles. `MINIMUM` and `BASIC`
-are not French B2B reform profiles. Only `EN16931` is checked against FNFE-MPE
-BR-FR-CTC 1.4.0.04 (XP Z12-012 1.4). These are technical document checks,
-not certification of legal compliance or platform acceptance.
-
-Validation may return HTTP 200 with `valid: false`. The Python validator exits
-`0` for a pass, `1` for a completed failed check, and `2` when no verdict was
-obtained. For PDF input, the report has separate CII and PDF/A-3 results and
-does not compare the visible invoice with its XML. Parsing reads declared
-fields; it does not validate or recalculate amounts.
 
 ### JavaScript SDK example
 
