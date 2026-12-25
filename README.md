@@ -146,6 +146,24 @@ result should contain `invoiceNumber: "FR-DEMO-001"`. To use the PDF instead, sa
 the PDF response and select it as a binary body with `Content-Type: application/pdf`.
 Send raw document bytes, not multipart, base64, or a JSON wrapper.
 
+#### Domestic Factur-X B2C with an email address (API 1.11)
+
+To adapt the synthetic B2B request to a French consumer, set `transactionCode` to
+`B2C`, omit the buyer's `siren`, and use scheme `EM` with a bare email address.
+Keep the seller identifiers and other invoice fields unchanged:
+
+```bash
+jq '.transactionCode = "B2C"
+    | del(.buyer.siren)
+    | .buyer.electronicAddressSchemeId = "EM"
+    | .buyer.electronicAddress = "consumer@example.test"' \
+  invoice-factur-x.json > invoice-factur-x-b2c.json
+```
+
+In Postman, paste the resulting JSON into the **Body** of a Factur-X generation
+request in place of `{{exampleFacturXJson}}`. The default B2B example still uses
+scheme `0225` for the buyer's routing address.
+
 XML generation supports `MINIMUM`, `BASIC`, and `EN16931` (the default).
 PDF generation supports only `EN16931` and embeds the CII as `factur-x.xml`.
 Validation and parsing recognize all three CII profiles. `MINIMUM` and `BASIC`
@@ -173,7 +191,7 @@ node node/generate-factur-x-sdk.mjs
 
 The scripts write (or replace) `invoice.xml` and `factur-x.xml` respectively in
 the current directory. Each live call costs 1 credit. The
-[Factur-X SDK example](node/generate-factur-x-sdk.mjs) uses SDK 0.10.0 and
+[Factur-X SDK example](node/generate-factur-x-sdk.mjs) uses SDK 0.10.1 and
 generates EN16931 CII from the French synthetic invoice. Set
 `EUINVOICE_API_BASE_URL` to use your own local mock instead.
 Other examples do not require the SDK dependency.
