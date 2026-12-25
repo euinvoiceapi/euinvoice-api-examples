@@ -61,6 +61,7 @@ For seller tax identifiers, keep the optional Steuernummer (`sellerTaxRegistrati
 ## Example: French Factur-X (API 1.10)
 
 - Use the `domesticB2B` example under the French generation operations in the published OpenAPI contract or the [French fixture and runnable examples](https://github.com/euinvoiceapi/euinvoice-api-examples#try-french-factur-x-api-110). The body uses `FacturXInputDto`, not the German invoice schema. Preserve `seller.siren`, `seller.siret`, and `seller.vatId` as distinct string identifiers, and use decimal strings where required.
+- With API 1.11.0 or later, adapt the synthetic example for domestic B2C by setting `transactionCode` to `B2C`, omitting `buyer.siren`, and setting `buyer.electronicAddressSchemeId` to `EM` and `buyer.electronicAddress` to a bare email address. For domestic B2B, keep the buyer's `0225` routing scheme and SIREN-based address.
 - XML generation, validation, and parsing support `MINIMUM`, `BASIC`, and `EN16931`. The XML generation default is `EN16931`. PDF generation is `EN16931` only and has no profile query parameter. Do not select `MINIMUM` or `BASIC` for French B2B reform invoices.
 - Only `EN16931` is checked against FNFE-MPE BR-FR-CTC 1.4.0.04 (XP Z12-012 1.4). These are technical document checks, not certification of legal compliance or platform acceptance. Check `valid` even on HTTP 200. Parsing reads declared fields, omits fields not present, and does not recalculate amounts; `MINIMUM` has no lines.
 

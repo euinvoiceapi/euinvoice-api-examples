@@ -246,7 +246,7 @@
     },
     {
       "name": "France — Factur-X",
-      "description": "API 1.10.0. Use only synthetic documents in this collection. Run Generate Factur-X XML before Validate or Parse to populate their raw CII body. Document checks are technical and do not certify legal compliance or platform acceptance.",
+      "description": "API 1.11.0. The generation requests default to the synthetic domestic B2B invoice. To try domestic B2C, paste a synthetic JSON body in place of {{exampleFacturXJson}}: set transactionCode to B2C, omit buyer.siren, and set buyer.electronicAddressSchemeId to EM and buyer.electronicAddress to consumer@example.test (no scheme prefix). Run Generate Factur-X XML before Validate or Parse to populate their raw CII body. Document checks are technical and do not certify legal compliance or platform acceptance.",
       "item": [
         {
           "name": "Generate Factur-X XML",
