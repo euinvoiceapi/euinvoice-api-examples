@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "3c939b74-4b9e-4e50-a7fb-e664f08edbf1",
     "name": "EU Invoice API Examples",
-    "description": "Generate, validate, and parse XRechnung and ZUGFeRD EN 16931 using synthetic invoice data. Set apiKey in a private local Postman environment before sending requests.",
+    "description": "Generate, validate, and parse XRechnung, ZUGFeRD EN 16931, and French Factur-X using synthetic invoice data. Set apiKey in a private local Postman environment before sending requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -13,6 +13,10 @@
     {
       "key": "exampleXRechnungXml",
       "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ubl:Invoice xmlns:ubl=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>INV-2025-001</cbc:ID>\n  <cbc:IssueDate>2025-03-08</cbc:IssueDate>\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cbc:BuyerReference>04011000-12345-03</cbc:BuyerReference>\n  <cac:AccountingSupplierParty><cac:Party>\n    <cbc:EndpointID schemeID=\"EM\">seller@example.com</cbc:EndpointID>\n    <cac:PartyName><cbc:Name>Example Seller GmbH</cbc:Name></cac:PartyName>\n    <cac:PostalAddress><cbc:StreetName>Hauptstrasse 1</cbc:StreetName><cbc:CityName>Berlin</cbc:CityName><cbc:PostalZone>10115</cbc:PostalZone><cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country></cac:PostalAddress>\n    <cac:PartyTaxScheme><cbc:CompanyID>DE123456789</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>\n    <cac:PartyLegalEntity><cbc:RegistrationName>Example Seller GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\n    <cac:Contact><cbc:Name>Accounts Receivable</cbc:Name><cbc:Telephone>+49 30 12345678</cbc:Telephone><cbc:ElectronicMail>billing@example.com</cbc:ElectronicMail></cac:Contact>\n  </cac:Party></cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty><cac:Party>\n    <cbc:EndpointID schemeID=\"EM\">ap@example.com</cbc:EndpointID>\n    <cac:PartyName><cbc:Name>Example Buyer GmbH</cbc:Name></cac:PartyName>\n    <cac:PostalAddress><cbc:StreetName>Nebenstrasse 2</cbc:StreetName><cbc:CityName>Munich</cbc:CityName><cbc:PostalZone>80331</cbc:PostalZone><cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country></cac:PostalAddress>\n    <cac:PartyLegalEntity><cbc:RegistrationName>Example Buyer GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\n  </cac:Party></cac:AccountingCustomerParty>\n  <cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>DE89370400440532013000</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>\n  <cac:PaymentTerms><cbc:Note>Payable upon receipt.</cbc:Note></cac:PaymentTerms>\n  <cac:TaxTotal><cbc:TaxAmount currencyID=\"EUR\">28.50</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID=\"EUR\">150.00</cbc:TaxableAmount><cbc:TaxAmount currencyID=\"EUR\">28.50</cbc:TaxAmount><cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>\n  <cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID=\"EUR\">150.00</cbc:LineExtensionAmount><cbc:TaxExclusiveAmount currencyID=\"EUR\">150.00</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount currencyID=\"EUR\">178.50</cbc:TaxInclusiveAmount><cbc:PayableAmount currencyID=\"EUR\">178.50</cbc:PayableAmount></cac:LegalMonetaryTotal>\n  <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode=\"HUR\">1.5</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID=\"EUR\">150.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Consulting services</cbc:Name><cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item><cac:Price><cbc:PriceAmount currencyID=\"EUR\">100.0000</cbc:PriceAmount></cac:Price></cac:InvoiceLine>\n</ubl:Invoice>"
+    },
+    {
+      "key": "exampleFacturXJson",
+      "value": "{\n  \"invoiceNumber\": \"FR-DEMO-001\",\n  \"issueDate\": \"2026-12-01\",\n  \"currency\": \"EUR\",\n  \"buyerReference\": \"FR-DEMO-ORDER\",\n  \"transactionCode\": \"B2B\",\n  \"operationCategory\": \"S1\",\n  \"recoveryFeeNote\": \"Indemnite forfaitaire pour frais de recouvrement : 40 EUR.\",\n  \"latePaymentPenaltyNote\": \"Penalites de retard au taux contractuel applicable.\",\n  \"earlyPaymentDiscountNote\": \"Pas d’escompte pour paiement anticipe.\",\n  \"seller\": {\n    \"name\": \"Fournisseur Exemple\",\n    \"address\": { \"countryCode\": \"FR\", \"streetName\": \"1 rue Exemple\", \"postalCode\": \"75001\", \"city\": \"Paris\" },\n    \"siren\": \"123456782\",\n    \"siret\": \"12345678200010\",\n    \"vatId\": \"FR18123456782\",\n    \"electronicAddress\": \"123456782\",\n    \"electronicAddressSchemeId\": \"0002\"\n  },\n  \"buyer\": {\n    \"name\": \"Client Exemple\",\n    \"address\": { \"countryCode\": \"FR\", \"streetName\": \"2 rue Exemple\", \"postalCode\": \"69001\", \"city\": \"Lyon\" },\n    \"siren\": \"123456790\",\n    \"electronicAddress\": \"123456790\",\n    \"electronicAddressSchemeId\": \"0225\"\n  },\n  \"payment\": { \"meansCode\": \"58\", \"payeeAccountIdentifier\": \"FR7630006000011234567890189\", \"dueDate\": \"2026-12-31\" },\n  \"items\": [\n    { \"description\": \"Service exemple\", \"quantity\": \"2\", \"unitCode\": \"C62\", \"unitPrice\": \"50.00\", \"vatCategory\": \"S\", \"vatRate\": \"20\" }\n  ]\n}"
     }
   ],
   "item": [
@@ -236,6 +240,112 @@
               "path": ["v1", "markets", "de", "invoices", "parse", "zugferd"]
             },
             "description": "Select a synthetic hybrid PDF or send raw CII with Content-Type application/xml. For the two-advance PDF, expect both invoice identifiers in precedingInvoiceReferences and payableAmount of 833.00. For the replacement correction PDF, expect invoiceTypeCode 384 and precedingInvoiceReference ORIGINAL-DEMO-001. Returns source invoice fields, not a validation verdict. Costs 1 credit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "France — Factur-X",
+      "description": "API 1.10.0. Use only synthetic documents in this collection. Run Generate Factur-X XML before Validate or Parse to populate their raw CII body. Document checks are technical and do not certify legal compliance or platform acceptance.",
+      "item": [
+        {
+          "name": "Generate Factur-X XML",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('exampleFacturXCii');",
+                  "const mediaType = (pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();",
+                  "if (pm.response.code === 200 && mediaType === 'application/xml') {",
+                  "  pm.collectionVariables.set('exampleFacturXCii', pm.response.text());",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{exampleFacturXJson}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/fr/invoices/generate/factur-x/xml?profile=EN16931",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "fr", "invoices", "generate", "factur-x", "xml"],
+              "query": [{ "key": "profile", "value": "EN16931" }]
+            },
+            "description": "Uses the published OpenAPI domesticB2B example and saves the returned synthetic CII in exampleFacturXCii for validation and parsing. XML supports MINIMUM, BASIC, and EN16931 (default); MINIMUM and BASIC are not French B2B reform profiles. Costs 1 credit."
+          }
+        },
+        {
+          "name": "Generate Factur-X PDF",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{exampleFacturXJson}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/fr/invoices/generate/factur-x/pdf",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "fr", "invoices", "generate", "factur-x", "pdf"]
+            },
+            "description": "Uses the published OpenAPI domesticB2B example. Returns a PDF/A-3 with the EN16931 invoice embedded as factur-x.xml. No profile query parameter. Costs 2 credits."
+          }
+        },
+        {
+          "name": "Validate Factur-X",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/xml" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{exampleFacturXCii}}",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/fr/invoices/validate",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "fr", "invoices", "validate"]
+            },
+            "description": "First run Generate Factur-X XML. For a synthetic Factur-X PDF, switch to a binary body and use application/pdf. Recognizes MINIMUM, BASIC, and EN16931; only EN16931 is checked against FNFE-MPE BR-FR-CTC 1.4.0.04. A completed check returns HTTP 200 even when valid is false. Costs 1 credit."
+          }
+        },
+        {
+          "name": "Parse Factur-X",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/xml" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{exampleFacturXCii}}",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/fr/invoices/parse",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "fr", "invoices", "parse"]
+            },
+            "description": "First run Generate Factur-X XML. Expect invoiceNumber FR-DEMO-001 from the default synthetic example. For a synthetic Factur-X PDF, switch to a binary body and use application/pdf. Reads declared fields from MINIMUM, BASIC, or EN16931; it does not validate. Costs 1 credit."
           }
         }
       ]

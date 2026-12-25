@@ -6,7 +6,8 @@ what you're building:
 | I want to… | Start here |
 | --- | --- |
 | Try the REST API directly | Use the [cURL script](curl/generate-xrechnung.sh) or [Postman collection](postman/EU-Invoice-API.postman_collection.json) to see how to authenticate and call the API. |
-| Integrate from a Node.js or TypeScript application | Run the [JavaScript SDK examples](#javascript-sdk-example) for XRechnung or a ZUGFeRD replacement correction. |
+| Work with French Factur-X | [Generate XML or PDF, validate, and parse](#try-french-factur-x-api-110) with the synthetic French invoice. |
+| Integrate from a Node.js or TypeScript application | Run the [JavaScript SDK examples](#javascript-sdk-example) for XRechnung, Factur-X, or a ZUGFeRD replacement correction. |
 | Fail a CI job when invoice validation fails | Follow [Validate generated invoices in CI](#validate-generated-invoices-in-ci). The Python script accepts XML or PDF from any generator; your application does not need to use Python. |
 
 The [direct REST examples](#direct-rest-examples) do not require the SDK. Live API
@@ -20,7 +21,7 @@ real key or credits.
 ## Agent skill
 
 The free [EU Invoice API skill](skills/euinvoice-api/SKILL.md) guides coding agents through
-the public API-key operations: generating XRechnung or ZUGFeRD, validating and
+the public API-key operations: generating XRechnung, ZUGFeRD, or Factur-X, validating and
 parsing invoices, and checking credit balance and usage. The skill is free to install;
 live invoice operations still require your own API key and consume credits. It provides
 instructions, not an SDK or an offline invoice generator.
@@ -50,7 +51,7 @@ For live API calls, configure `EUINVOICE_API_KEY` as described in [Get started](
 | [PHP](php/generate_zugferd.php) | Generate a ZUGFeRD PDF |
 | [Java](java/GenerateXRechnung.java) | Generate XRechnung UBL XML |
 | [cURL](curl/generate-xrechnung.sh) | Generate XRechnung UBL XML |
-| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse XRechnung and ZUGFeRD EN 16931 |
+| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse XRechnung, ZUGFeRD EN 16931, and French Factur-X |
 
 The shared [synthetic invoice](invoice.json) is only an example and must be replaced with
 accurate invoice data before using the API for real business documents.
@@ -111,9 +112,52 @@ create a local Postman environment with `baseUrl` set to `https://euinvoiceapi.c
 `apiKey` set to your key, and select that environment. Keep the environment private; do not
 export or commit it with a real key.
 
-The validation and parsing requests share a built-in synthetic XML document, so you do
+The XRechnung validation and parsing requests share a built-in synthetic XML document, so you do
 not have to run generation first. Expect `valid: true` from validation and
 `invoiceNumber: "INV-2025-001"` from parsing.
+
+### Try French Factur-X (API 1.10)
+
+The shared [French synthetic invoice](invoice-factur-x.json) is the `domesticB2B`
+request example from [OpenAPI 1.10.0](https://euinvoiceapi.com/openapi.json).
+It includes separate seller SIREN, SIRET and French VAT identifiers; keep them as strings.
+Use it only for demos and tests, not as real business data.
+
+From the repository root, with `EUINVOICE_API_KEY` set:
+
+```bash
+node node/generate-factur-x.mjs                     # EN16931 CII: factur-x.xml
+php php/generate_factur_x.php                       # EN16931 hybrid PDF: factur-x.pdf
+python3 python/factur_x.py validate factur-x.xml    # Technical validation verdict
+python3 python/factur_x.py parse factur-x.pdf       # Writes factur-x-parsed.json
+```
+
+The [cURL workflow](curl/factur-x.sh) covers the same four requests for 5 credits
+total, requires `jq`, and saves the documents and JSON responses:
+
+```bash
+bash curl/factur-x.sh                         # Writes to factur-x-output/
+```
+
+In Postman, open **France — Factur-X**. Both generation requests use the same
+synthetic French JSON. Run **Generate Factur-X XML** first; it captures the returned
+CII for the raw bodies of **Validate Factur-X** and **Parse Factur-X**. The parse
+result should contain `invoiceNumber: "FR-DEMO-001"`. To use the PDF instead, save
+the PDF response and select it as a binary body with `Content-Type: application/pdf`.
+Send raw document bytes, not multipart, base64, or a JSON wrapper.
+
+XML generation supports `MINIMUM`, `BASIC`, and `EN16931` (the default).
+PDF generation supports only `EN16931` and embeds the CII as `factur-x.xml`.
+Validation and parsing recognize all three CII profiles. `MINIMUM` and `BASIC`
+are not French B2B reform profiles. Only `EN16931` is checked against FNFE-MPE
+BR-FR-CTC 1.4.0.04 (XP Z12-012 1.4). These are technical document checks,
+not certification of legal compliance or platform acceptance.
+
+Validation may return HTTP 200 with `valid: false`. The Python validator exits
+`0` for a pass, `1` for a completed failed check, and `2` when no verdict was
+obtained. For PDF input, the report has separate CII and PDF/A-3 results and
+does not compare the visible invoice with its XML. Parsing reads declared
+fields; it does not validate or recalculate amounts.
 
 ### JavaScript SDK example
 
@@ -124,13 +168,17 @@ With Node.js 20 or later and `EUINVOICE_API_KEY` set, run from the repository ro
 ```bash
 npm ci --prefix node
 node node/generate-xrechnung-sdk.mjs
+node node/generate-factur-x-sdk.mjs
 ```
 
-The script writes (or replaces) `invoice.xml` in the current directory. The live
-call costs 1 credit. Set `EUINVOICE_API_BASE_URL` to use your own local mock instead.
+The scripts write (or replace) `invoice.xml` and `factur-x.xml` respectively in
+the current directory. Each live call costs 1 credit. The
+[Factur-X SDK example](node/generate-factur-x-sdk.mjs) uses SDK 0.10.0 and
+generates EN16931 CII from the French synthetic invoice. Set
+`EUINVOICE_API_BASE_URL` to use your own local mock instead.
 Other examples do not require the SDK dependency.
 
-With API 1.9 and SDK 0.9.0, you can optionally add a German Steuernummer (BT-32)
+With API 1.9 or later and SDK 0.9.0 or later, you can optionally add a German Steuernummer (BT-32)
 to a local copy of the synthetic invoice. Merge this JSON excerpt into the
 request, keeping the other required invoice and seller fields:
 
@@ -254,6 +302,10 @@ the original invoice number, and parsing returns `invoiceTypeCode: "384"` and
 - ZUGFeRD EN 16931 generation (ordinary or after one or more received advances): `POST /v1/markets/de/invoices/generate/zugferd/en16931` — 2 credits.
 - ZUGFeRD EN 16931 advance invoice generation: `POST /v1/markets/de/invoices/generate/zugferd/en16931/advance` — 2 credits.
 - ZUGFeRD EN 16931 parsing: `POST /v1/markets/de/invoices/parse/zugferd` — 1 credit.
+- Factur-X XML generation: `POST /v1/markets/fr/invoices/generate/factur-x/xml` — 1 credit.
+- Factur-X PDF generation: `POST /v1/markets/fr/invoices/generate/factur-x/pdf` — 2 credits.
+- Factur-X validation: `POST /v1/markets/fr/invoices/validate` — 1 credit.
+- Factur-X parsing: `POST /v1/markets/fr/invoices/parse` — 1 credit.
 
 Generation returns the XML or PDF document directly. Validation accepts raw XML or PDF bytes
 and returns a JSON report. A completed validation request can return HTTP 200 with
