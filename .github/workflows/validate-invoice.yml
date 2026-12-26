@@ -5,16 +5,35 @@ on:
     paths:
       - '.github/workflows/validate-invoice.yml'
       - 'python/**'
+      - 'node/**'
+      - 'invoice*.json'
   pull_request:
     paths:
       - '.github/workflows/validate-invoice.yml'
       - 'python/**'
+      - 'node/**'
+      - 'invoice*.json'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  sdk-mock-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - run: npm ci --prefix node
+      - run: node --test node/*.test.mjs
+
   mock-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

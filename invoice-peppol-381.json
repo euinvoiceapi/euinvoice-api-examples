@@ -1,0 +1,25 @@
+{
+  "invoiceNumber": "EXAMPLE-381",
+  "invoiceTypeCode": "381",
+  "issueDate": "2026-12-26",
+  "currency": "EUR",
+  "buyerReference": "EXAMPLE-BUYER",
+  "precedingInvoiceReference": "EXAMPLE-380",
+  "seller": {
+    "name": "Example Seller",
+    "endpoint": { "schemeId": "0208", "id": "0123456749" },
+    "enterpriseNumber": "0123456749",
+    "vatId": "BE0123456749",
+    "address": { "countryCode": "BE" }
+  },
+  "buyer": {
+    "name": "Example Buyer",
+    "endpoint": { "schemeId": "9925", "id": "BE1123456770" },
+    "enterpriseNumber": "1123456770",
+    "vatId": "BE1123456770",
+    "address": { "countryCode": "BE" }
+  },
+  "items": [
+    { "name": "Example service credit", "quantity": "1", "unitCode": "C62", "unitPrice": "50.00", "vatCategory": "S", "vatRate": "21" }
+  ]
+}

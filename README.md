@@ -7,7 +7,8 @@ what you're building:
 | --- | --- |
 | Try the REST API directly | Use the [cURL script](curl/generate-xrechnung.sh) or [Postman collection](postman/EU-Invoice-API.postman_collection.json) to see how to authenticate and call the API. |
 | Work with French Factur-X | [Generate XML or PDF, validate, and parse](#try-french-factur-x-api-111) with the synthetic French invoice. |
-| Integrate from a Node.js or TypeScript application | Run the [JavaScript SDK examples](#javascript-sdk-example) for XRechnung, Factur-X, or a ZUGFeRD replacement correction. |
+| Work with Belgian Peppol BIS Billing 3.0 | [Generate an invoice or credit note](#try-belgian-peppol-bis-api-112), then validate and parse its UBL XML. |
+| Integrate from a Node.js or TypeScript application | Run the [JavaScript SDK examples](#javascript-sdk-example) for XRechnung, Factur-X, Peppol BIS, or a ZUGFeRD replacement correction. |
 | Fail a CI job when invoice validation fails | Follow [Validate generated invoices in CI](#validate-generated-invoices-in-ci). The Python script accepts XML or PDF from any generator; your application does not need to use Python. |
 
 The [direct REST examples](#direct-rest-examples) do not require the SDK. Live API
@@ -21,7 +22,7 @@ real key or credits.
 ## Agent skill
 
 The free [EU Invoice API skill](skills/euinvoice-api/SKILL.md) guides coding agents through
-the public API-key operations: generating XRechnung, ZUGFeRD, or Factur-X, validating and
+the public API-key operations: generating XRechnung, ZUGFeRD, Factur-X, or Peppol BIS Billing, validating and
 parsing invoices, and checking credit balance and usage. The skill is free to install;
 live invoice operations still require your own API key and consume credits. It provides
 instructions, not an SDK or an offline invoice generator.
@@ -51,7 +52,7 @@ For live API calls, configure `EUINVOICE_API_KEY` as described in [Get started](
 | [PHP](php/generate_zugferd.php) | Generate a ZUGFeRD PDF |
 | [Java](java/GenerateXRechnung.java) | Generate XRechnung UBL XML |
 | [cURL](curl/generate-xrechnung.sh) | Generate XRechnung UBL XML |
-| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse XRechnung, ZUGFeRD EN 16931, and French Factur-X |
+| [Postman collection](postman/EU-Invoice-API.postman_collection.json) | Generate, validate, and parse German XRechnung/ZUGFeRD, French Factur-X, and Belgian Peppol BIS Billing |
 
 The shared [synthetic invoice](invoice.json) is only an example and must be replaced with
 accurate invoice data before using the API for real business documents.
@@ -66,8 +67,9 @@ accurate invoice data before using the API for real business documents.
 - A EU Invoice API account and API key for authenticated API requests
 
 The free [browser validator](https://euinvoiceapi.com/validator) is for manual checks. It
-requires no account or API key and uses no credits. It accepts one XML or ZUGFeRD PDF file
-up to 2 MB, with 3 validations per IP per 24 hours and a shared quota of 60 per hour.
+requires no account or API key and uses no credits. It accepts one document up to 2 MB:
+XML or ZUGFeRD PDF for DE, CII XML or Factur-X PDF for FR, and Peppol UBL XML for BE.
+The markets share 3 validations per IP per 24 hours and a quota of 60 per hour.
 It does not generate invoices. The authenticated Dashboard and API use the same credit
 balance for generation and validation.
 
@@ -178,6 +180,41 @@ In Postman, paste the resulting JSON into the **Body** of a Factur-X generation
 request in place of `{{exampleFacturXJson}}`. The default B2B example still uses
 scheme `0225` for the buyer's routing address.
 
+### Try Belgian Peppol BIS (API 1.12)
+
+Use the [synthetic invoice `380`](invoice-peppol-380.json) or
+[credit note `381`](invoice-peppol-381.json). The credit note references the original invoice.
+Both parties have a required `endpoint`: the seller uses KBO/BCE scheme `0208` with
+`0123456749`, and the buyer uses Belgian VAT scheme `9925` with `BE1123456770`.
+Both ten-digit parts satisfy modulo 97. Keep all identifiers as strings to preserve
+leading zeroes, and do not use these sample identifiers for real business documents.
+
+From the repository root, with `EUINVOICE_API_KEY` configured, choose any one example.
+Each takes `380` (default) or `381`, writes `peppol-380.xml` or `peppol-381.xml` in
+the current directory, and uses 1 credit per live request:
+
+```bash
+node node/generate-peppol-bis.mjs 380
+python3 python/generate_peppol_bis.py 381
+php php/generate_peppol_bis.php 380
+java java/GeneratePeppolBis.java 381
+bash curl/peppol-bis.sh 380
+```
+
+In Postman, open **Belgium — Peppol BIS Billing 3.0** and run either generation
+request, then **Validate Peppol BIS XML** or **Parse Peppol BIS XML**. The collection
+reuses the last successful generation response as raw XML, so use only synthetic
+data. Both requests also accept an XML file as the binary body with `Content-Type:
+application/xml`; each costs 1 credit. Validation reports technical compliance
+against Peppol BIS Billing `3.0.22-hotfix`, EN 16931 UBL `1.3.16`, and UBL `2.1`.
+An HTTP `200` may contain `valid: false`. Belgian parsing validates the document first
+and returns selected fields and declared totals, not a lossless conversion or a validation report.
+
+No PDF or delivery through a Peppol Access Point is provided for this market.
+The API does not retain uploaded invoice documents; these examples intentionally
+save generated XML on your machine. A validation pass is not legal, accounting,
+or tax advice and does not guarantee acceptance.
+
 ### JavaScript SDK example
 
 The [SDK script](node/generate-xrechnung-sdk.mjs) generates XRechnung UBL from the
@@ -188,14 +225,21 @@ With Node.js 20 or later and `EUINVOICE_API_KEY` set, run from the repository ro
 npm ci --prefix node
 node node/generate-xrechnung-sdk.mjs
 node node/generate-factur-x-sdk.mjs
+node node/generate-peppol-bis-sdk.mjs 380
+# For a credit note instead, use: node node/generate-peppol-bis-sdk.mjs 381
 ```
 
-The scripts write (or replace) `invoice.xml` and `factur-x.xml` respectively in
-the current directory. Each live call costs 1 credit. The
-[Factur-X SDK example](node/generate-factur-x-sdk.mjs) uses SDK 0.10.1 and
-generates EN16931 CII from the French synthetic invoice. Set
+The scripts write (or replace) `invoice.xml`, `factur-x.xml`, or `peppol-380.xml`
+(or `peppol-381.xml`) respectively in the current directory. Each live call costs
+1 credit. The examples pin SDK `0.11.1`: the
+[Factur-X SDK example](node/generate-factur-x-sdk.mjs) generates EN16931 CII,
+and the [Belgian SDK example](node/generate-peppol-bis-sdk.mjs) uses the Belgian
+market client and its invoice type enum. Set
 `EUINVOICE_API_BASE_URL` to use your own local mock instead.
 Other examples do not require the SDK dependency.
+
+Run the SDK mock tests without an API key or credits using
+`node --test node/*.test.mjs` from the repository root.
 
 With API 1.9 or later and SDK 0.9.0 or later, you can optionally add a German Steuernummer (BT-32)
 to a local copy of the synthetic invoice. Merge this JSON excerpt into the
@@ -325,9 +369,12 @@ the original invoice number, and parsing returns `invoiceTypeCode: "384"` and
 - Factur-X PDF generation: `POST /v1/markets/fr/invoices/generate/factur-x/pdf` — 2 credits.
 - Factur-X validation: `POST /v1/markets/fr/invoices/validate` — 1 credit.
 - Factur-X parsing: `POST /v1/markets/fr/invoices/parse` — 1 credit.
+- Peppol BIS XML generation: `POST /v1/markets/be/invoices/generate/peppol-bis/xml` — 1 credit.
+- Peppol BIS validation: `POST /v1/markets/be/invoices/validate` — 1 credit.
+- Peppol BIS parsing: `POST /v1/markets/be/invoices/parse` — 1 credit.
 
-Generation returns the XML or PDF document directly. Validation accepts raw XML or PDF bytes
-and returns a JSON report. A completed validation request can return HTTP 200 with
+Generation returns the XML or PDF document directly. Validation accepts raw XML or, for DE and FR,
+PDF bytes and returns a JSON report; BE accepts XML only. A completed validation request can return HTTP 200 with
 `"valid": false`; check the report, not only the HTTP status. See the [API documentation](https://euinvoiceapi.com/docs)
 for request limits, error handling, and current behavior.
 

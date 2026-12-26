@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "3c939b74-4b9e-4e50-a7fb-e664f08edbf1",
     "name": "EU Invoice API Examples",
-    "description": "Generate, validate, and parse XRechnung, ZUGFeRD EN 16931, and French Factur-X using synthetic invoice data. Set apiKey in a private local Postman environment before sending requests.",
+    "description": "Generate, validate, and parse German XRechnung and ZUGFeRD EN 16931, French Factur-X, and Belgian Peppol BIS Billing using synthetic data. Set apiKey in a private local Postman environment.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -346,6 +346,113 @@
               "path": ["v1", "markets", "fr", "invoices", "parse"]
             },
             "description": "First run Generate Factur-X XML. Expect invoiceNumber FR-DEMO-001 from the default synthetic example. For a synthetic Factur-X PDF, switch to a binary body and use application/pdf. Reads declared fields from MINIMUM, BASIC, or EN16931; it does not validate. Costs 1 credit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Belgium — Peppol BIS Billing 3.0",
+      "description": "API 1.12.0. Synthetic UBL 2.1 invoice (380) and credit note (381) use required seller and buyer endpoints: KBO/BCE 0208 and Belgian VAT 9925, respectively. Both enterprise numbers pass modulo 97. Run one generation request before Validate or Parse. These calls do not send documents via a Peppol Access Point. Use synthetic data only: the generation requests store their last successful XML response in a collection variable.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.request.url.path.join('/') === 'v1/markets/be/invoices/generate/peppol-bis/xml') {",
+              "  pm.collectionVariables.unset('examplePeppolUbl');",
+              "  const mediaType = (pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();",
+              "  if (pm.response.code === 200 && mediaType === 'application/xml') {",
+              "    pm.collectionVariables.set('examplePeppolUbl', pm.response.text());",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Generate Peppol BIS invoice (380)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"invoiceNumber\": \"EXAMPLE-380\",\n  \"invoiceTypeCode\": \"380\",\n  \"issueDate\": \"2026-12-25\",\n  \"dueDate\": \"2027-01-24\",\n  \"currency\": \"EUR\",\n  \"buyerReference\": \"EXAMPLE-BUYER\",\n  \"seller\": { \"name\": \"Example Seller\", \"endpoint\": { \"schemeId\": \"0208\", \"id\": \"0123456749\" }, \"enterpriseNumber\": \"0123456749\", \"vatId\": \"BE0123456749\", \"address\": { \"countryCode\": \"BE\" } },\n  \"buyer\": { \"name\": \"Example Buyer\", \"endpoint\": { \"schemeId\": \"9925\", \"id\": \"BE1123456770\" }, \"enterpriseNumber\": \"1123456770\", \"vatId\": \"BE1123456770\", \"address\": { \"countryCode\": \"BE\" } },\n  \"items\": [{ \"name\": \"Example service\", \"quantity\": \"2\", \"unitCode\": \"C62\", \"unitPrice\": \"50.00\", \"vatCategory\": \"S\", \"vatRate\": \"21\" }]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/be/invoices/generate/peppol-bis/xml",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "be", "invoices", "generate", "peppol-bis", "xml"]
+            },
+            "description": "Generates UBL Invoice XML. Costs 1 credit."
+          }
+        },
+        {
+          "name": "Generate Peppol BIS credit note (381)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "options": { "raw": { "language": "json" } },
+              "raw": "{\n  \"invoiceNumber\": \"EXAMPLE-381\",\n  \"invoiceTypeCode\": \"381\",\n  \"issueDate\": \"2026-12-26\",\n  \"currency\": \"EUR\",\n  \"buyerReference\": \"EXAMPLE-BUYER\",\n  \"precedingInvoiceReference\": \"EXAMPLE-380\",\n  \"seller\": { \"name\": \"Example Seller\", \"endpoint\": { \"schemeId\": \"0208\", \"id\": \"0123456749\" }, \"enterpriseNumber\": \"0123456749\", \"vatId\": \"BE0123456749\", \"address\": { \"countryCode\": \"BE\" } },\n  \"buyer\": { \"name\": \"Example Buyer\", \"endpoint\": { \"schemeId\": \"9925\", \"id\": \"BE1123456770\" }, \"enterpriseNumber\": \"1123456770\", \"vatId\": \"BE1123456770\", \"address\": { \"countryCode\": \"BE\" } },\n  \"items\": [{ \"name\": \"Example service credit\", \"quantity\": \"1\", \"unitCode\": \"C62\", \"unitPrice\": \"50.00\", \"vatCategory\": \"S\", \"vatRate\": \"21\" }]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/be/invoices/generate/peppol-bis/xml",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "be", "invoices", "generate", "peppol-bis", "xml"]
+            },
+            "description": "Generates UBL CreditNote XML and references the original synthetic invoice. Costs 1 credit."
+          }
+        },
+        {
+          "name": "Validate Peppol BIS XML",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/xml" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{examplePeppolUbl}}",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/be/invoices/validate",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "be", "invoices", "validate"]
+            },
+            "description": "Checks the generated UBL XML technically (Peppol BIS Billing 3.0.22-hotfix; EN 16931 UBL 1.3.16; UBL 2.1). A completed check can return HTTP 200 with valid: false. Costs 1 credit."
+          }
+        },
+        {
+          "name": "Parse Peppol BIS XML",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/xml" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{examplePeppolUbl}}",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/markets/be/invoices/parse",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "markets", "be", "invoices", "parse"]
+            },
+            "description": "Reads declared fields from the last generated invoice or credit note without validating it. Costs 1 credit."
           }
         }
       ]
