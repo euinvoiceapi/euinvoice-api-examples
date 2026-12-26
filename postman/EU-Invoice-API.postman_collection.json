@@ -452,7 +452,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["v1", "markets", "be", "invoices", "parse"]
             },
-            "description": "Reads declared fields from the last generated invoice or credit note without validating it. Costs 1 credit."
+            "description": "Validates the UBL XML first, then returns selected fields and declared totals from the invoice or credit note. The result is a projection, not a validation report or lossless conversion. Costs 1 credit."
           }
         }
       ]
